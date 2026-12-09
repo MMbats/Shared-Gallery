@@ -3,6 +3,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase/client";
 import type { GalleryItem, MediaType } from "@/lib/gallery-types";
+import MobileCamera from "@/components/mobile-camera";
 
 interface PhotoUploaderProps {
   onUploaded?: () => void;
@@ -17,10 +18,11 @@ export function PhotoUploader({
   onUploaded,
   onPhotoUploaded,
 }: PhotoUploaderProps) {
-  const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -36,11 +38,16 @@ export function PhotoUploader({
     event.target.value = "";
   }
 
+  function handleCameraCapture(capturedFile: File) {
+    setFiles((current) => [...current, capturedFile]);
+    setErrorMessage(null);
+    setStatusMessage(null);
+  }
+
   function handleClearFiles() {
     setFiles([]);
     setErrorMessage(null);
     setStatusMessage(null);
-    if (cameraInputRef.current) cameraInputRef.current.value = "";
     if (photoInputRef.current) photoInputRef.current.value = "";
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
@@ -60,7 +67,7 @@ export function PhotoUploader({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (files.length === 0) {
-      setErrorMessage("Choose camera, photos, or files first.");
+      setErrorMessage("Choose Camera, Upload Photos, or Upload Files first.");
       return;
     }
 
@@ -178,15 +185,6 @@ export function PhotoUploader({
         </div>
 
         <input
-          ref={cameraInputRef}
-          type="file"
-          accept={ALL_MEDIA_ACCEPT}
-          capture="environment"
-          onChange={handleFileChange}
-          disabled={uploading}
-          className="hidden"
-        />
-        <input
           ref={photoInputRef}
           type="file"
           multiple
@@ -205,31 +203,63 @@ export function PhotoUploader({
           className="hidden"
         />
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="relative mt-6 flex justify-center">
           <button
             type="button"
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={() => setMenuOpen((prev) => !prev)}
             disabled={uploading}
-            className="primary-button px-5 py-2.5 text-xs sm:text-sm"
+            aria-expanded={menuOpen}
+            className="primary-button px-6 py-2.5 text-xs sm:text-sm"
           >
-            Camera
+            <span>+ Add photos &amp; videos</span>
+            <span aria-hidden="true">{menuOpen ? "▴" : "▾"}</span>
           </button>
-          <button
-            type="button"
-            onClick={() => photoInputRef.current?.click()}
-            disabled={uploading}
-            className="secondary-button px-5 py-2.5 text-xs sm:text-sm"
-          >
-            Upload Photos
-          </button>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploading}
-            className="secondary-button px-5 py-2.5 text-xs sm:text-sm"
-          >
-            Upload Files
-          </button>
+
+          {menuOpen && (
+            <div
+              role="menu"
+              className="absolute top-full z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-[var(--line)] bg-white py-1.5 text-left shadow-xl"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setCameraOpen(true);
+                }}
+                className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[var(--paper)] sm:text-sm"
+              >
+                <span>Camera</span>
+                <span className="text-[11px] text-[var(--muted)]">Photo</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  photoInputRef.current?.click();
+                }}
+                className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[var(--paper)] sm:text-sm"
+              >
+                <span>Upload Photos</span>
+                <span className="text-[11px] text-[var(--muted)]">Images</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  fileInputRef.current?.click();
+                }}
+                className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[var(--paper)] sm:text-sm"
+              >
+                <span>Upload Files</span>
+                <span className="text-[11px] text-[var(--muted)]">
+                  Photos &amp; Videos
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
         {files.length > 0 && (
@@ -295,6 +325,16 @@ export function PhotoUploader({
           for everyone to enjoy.
         </p>
       </div>
+
+      <MobileCamera
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCapture={handleCameraCapture}
+        onUsePicker={() => {
+          setCameraOpen(false);
+          fileInputRef.current?.click();
+        }}
+      />
     </section>
   );
 }

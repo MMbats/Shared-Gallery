@@ -63,16 +63,35 @@ export default function PhotoLightbox({
             <button
               type="button"
               onClick={onDownload}
-              className="secondary-button min-h-9 px-3.5 py-1.5 text-xs"
+              aria-label="Download media"
+              title="Download"
+              className="secondary-button flex h-10 w-10 items-center justify-center rounded-full p-0"
             >
-              Download
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="secondary-button min-h-9 px-3.5 py-1.5 text-xs"
+              aria-label="Close"
+              title="Close"
+              className="secondary-button flex h-10 w-10 items-center justify-center rounded-full p-0 text-lg leading-none"
             >
-              Close
+              ×
             </button>
           </div>
         </div>
