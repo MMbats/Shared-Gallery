@@ -1,91 +1,109 @@
 ﻿"use client";
 
 import { useEffect } from "react";
-import { supabase } from "@/lib/supabase/client";
-import type { PhotoRecord } from "@/lib/gallery-types";
+import type { GalleryItem } from "@/lib/gallery-types";
 
-type Props = {
-  photo: PhotoRecord;
+interface PhotoLightboxProps {
+  item?: GalleryItem | null;
+  photo?: GalleryItem | null;
   onClose: () => void;
-  onDownload: () => void;
-};
+  onDownload?: (item: GalleryItem) => void;
+}
 
-export default function PhotoLightbox({
+function isVideoItem(item: GalleryItem): boolean {
+  if (item.media_type === "video") return true;
+  return /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(item.file_path);
+}
+
+export function PhotoLightbox({
+  item,
   photo,
   onClose,
   onDownload,
-}: Props) {
+}: PhotoLightboxProps) {
+  const activeItem = item ?? photo ?? null;
+
   useEffect(() => {
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+    if (!activeItem) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        onClose();
+      }
     }
 
-    window.addEventListener("keydown", handleKey);
-    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeItem, onClose]);
 
-    return () => {
-      window.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = "";
-    };
-  }, [onClose]);
+  if (!activeItem) return null;
 
-  const imageUrl = supabase.storage
-    .from("event-photos")
-    .getPublicUrl(photo.file_path).data.publicUrl;
+  const video = isVideoItem(activeItem);
 
   return (
     <div
-      className="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label="Photograph viewer"
       onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
     >
       <div
-        className="flex max-h-full w-full max-w-6xl flex-col items-center"
-        onClick={(event) => event.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-neutral-950 text-white"
       >
-        <div className="mb-4 flex w-full items-center justify-between gap-4">
-          <div className="min-w-0 text-white">
-            <p className="truncate text-sm font-semibold">
-              {photo.guest_name || "A guest"}
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">
+              {activeItem.guest_name || "Guest Memory"}
             </p>
-            <p className="mt-1 text-xs text-white/55">Shared memory</p>
+            {activeItem.note && (
+              <p className="truncate text-xs text-white/75">
+                {activeItem.note}
+              </p>
+            )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={onDownload}
-              className="rounded-full border border-white/30 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white hover:text-[#203629]"
+          <div className="flex items-center gap-3">
+            <a
+              href={activeItem.file_path}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onDownload?.(activeItem)}
+              className="rounded bg-white/15 px-3 py-1.5 text-xs font-medium hover:bg-white/25"
             >
-              Download ↓
-            </button>
+              Download
+            </a>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close photograph viewer"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-2xl text-white transition hover:bg-white hover:text-[#203629]"
+              className="rounded bg-white/15 px-3 py-1.5 text-xs font-medium hover:bg-white/25"
             >
-              ×
+              Close
             </button>
           </div>
         </div>
 
-        <div className="flex min-h-0 w-full flex-1 items-center justify-center">
-          <img
-            src={imageUrl}
-            alt={`Photograph shared by ${photo.guest_name || "a guest"}`}
-            className="lightbox-image rounded-md"
-          />
+        <div className="flex flex-1 items-center justify-center overflow-auto bg-black p-4">
+          {video ? (
+            <video
+              src={activeItem.file_path}
+              controls
+              autoPlay
+              playsInline
+              className="max-h-[75vh] w-full rounded object-contain"
+            />
+          ) : (
+            <img
+              src={activeItem.file_path}
+              alt={activeItem.note || activeItem.guest_name || "Shared gallery memory"}
+              className="max-h-[75vh] w-auto max-w-full rounded object-contain"
+            />
+          )}
         </div>
-
-        {photo.note && (
-          <p className="mt-5 max-w-2xl text-center font-display text-xl italic leading-8 text-white/90">
-            &ldquo;{photo.note}&rdquo;
-          </p>
-        )}
       </div>
     </div>
   );
 }
+
+export default PhotoLightbox;

@@ -1,129 +1,95 @@
 ﻿"use client";
 
-import { supabase } from "@/lib/supabase/client";
-import type { PhotoRecord } from "@/lib/gallery-types";
+import type { GalleryItem } from "@/lib/gallery-types";
 
-type Props = {
-  photos: PhotoRecord[];
-  loading: boolean;
-  onSelectPhoto: (photo: PhotoRecord) => void;
-};
+interface PhotoGalleryProps {
+  items?: GalleryItem[];
+  photos?: GalleryItem[];
+  loading?: boolean;
+  onSelect?: (item: GalleryItem) => void;
+  onSelectPhoto?: (item: GalleryItem) => void;
+}
 
-export default function PhotoGallery({
+function isVideoItem(item: GalleryItem): boolean {
+  if (item.media_type === "video") return true;
+  return /\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(item.file_path);
+}
+
+export function PhotoGallery({
+  items,
   photos,
-  loading,
+  loading = false,
+  onSelect,
   onSelectPhoto,
-}: Props) {
-  function photoUrl(path: string) {
-    return supabase.storage
-      .from("event-photos")
-      .getPublicUrl(path).data.publicUrl;
+}: PhotoGalleryProps) {
+  const galleryItems = items ?? photos ?? [];
+  const handleSelect = onSelect ?? onSelectPhoto ?? (() => {});
+
+  if (loading && galleryItems.length === 0) {
+    return (
+      <p className="text-center text-sm py-8">Loading shared memories...</p>
+    );
   }
 
-  function formatDate(value: string) {
-    return new Intl.DateTimeFormat("en-KE", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(value));
+  if (galleryItems.length === 0) {
+    return (
+      <p className="text-center text-sm py-8">
+        No moments shared yet. Scan &amp; upload the first photo or video!
+      </p>
+    );
   }
 
   return (
-    <section id="gallery" className="px-5 py-20 md:px-10">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <p className="eyebrow">Captured together</p>
-            <h2 className="section-heading mt-4">
-              The shared gallery
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-[#788277]">
-              Every photograph adds another beautiful memory
-              to Charles and Wanjiku&apos;s celebration.
-            </p>
-          </div>
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      {galleryItems.map((item) => {
+        const video = isVideoItem(item);
 
-          <span className="rounded-full border border-[#dce3d9] bg-white px-4 py-2 text-xs font-semibold text-[#526653]">
-            {photos.length} {photos.length === 1 ? "memory" : "memories"}
-          </span>
-        </div>
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleSelect(item)}
+            className="group relative aspect-square w-full overflow-hidden rounded-lg text-left focus:outline-none"
+          >
+            {video ? (
+              <video
+                src={item.file_path}
+                muted
+                playsInline
+                preload="metadata"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={item.file_path}
+                alt={item.note || item.guest_name || "Shared gallery memory"}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+              />
+            )}
 
-        {loading ? (
-          <div className="rounded-3xl border border-[#e6e3d9] bg-white py-24 text-center">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#d9d6ca] border-t-[#304936]" />
-            <p className="mt-5 text-sm text-[#788277]">
-              Gathering your memories...
-            </p>
-          </div>
-        ) : photos.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[#d7ddcf] bg-white px-6 py-24 text-center">
-            <div className="text-5xl">✧</div>
-            <h3 className="font-display mt-5 text-3xl">
-              The memories start here
-            </h3>
-            <p className="mt-3 text-sm text-[#788277]">
-              Be the first to share a photograph with everyone.
-            </p>
-            <a href="#upload" className="primary-button mt-7">
-              Share the first photograph
-            </a>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {photos.map((photo) => (
-              <article
-                key={photo.id}
-                className="gallery-card group overflow-hidden rounded-2xl border border-[#e6e3d9] bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelectPhoto(photo)}
-                  className="block aspect-[4/5] w-full overflow-hidden bg-[#eeece3] text-left"
-                  aria-label={`View photograph shared by ${photo.guest_name || "a guest"}`}
-                >
-                  <img
-                    src={photoUrl(photo.file_path)}
-                    alt={`Photograph shared by ${photo.guest_name || "a guest"}`}
-                    loading="lazy"
-                    className="gallery-image"
-                  />
-                </button>
-
-                <div className="p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="min-w-0 truncate text-sm font-semibold text-[#304936]">
-                      {photo.guest_name || "A guest"}
-                    </p>
-                    <span className="shrink-0 text-[11px] text-[#92988d]">
-                      {formatDate(photo.created_at)}
-                    </span>
-                  </div>
-
-                  {photo.note && (
-                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[#788277]">
-                      &ldquo;{photo.note}&rdquo;
-                    </p>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => onSelectPhoto(photo)}
-                    className="mt-4 text-xs font-semibold text-[#9a8058] transition hover:text-[#304936]"
-                  >
-                    View photograph ↗
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {photos.length > 0 && (
-          <p className="mt-8 text-center text-xs text-[#92988d]">
-            Showing the latest {photos.length} shared photographs.
-          </p>
-        )}
-      </div>
-    </section>
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2 text-white">
+              <div className="flex items-center justify-between gap-1 text-xs">
+                <span className="truncate font-medium">
+                  {item.guest_name || "Guest"}
+                </span>
+                {video && (
+                  <span className="shrink-0 rounded bg-black/60 px-1.5 py-0.5 text-[10px]">
+                    VIDEO
+                  </span>
+                )}
+              </div>
+              {item.note && (
+                <p className="line-clamp-1 text-[11px] text-white/90">
+                  {item.note}
+                </p>
+              )}
+            </div>
+          </button>
+        );
+      })}
+    </div>
   );
 }
+
+export default PhotoGallery;
