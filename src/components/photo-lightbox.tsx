@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import type { GalleryItem } from "@/lib/gallery-types";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 interface PhotoLightboxProps {
   item?: GalleryItem | null;
@@ -39,6 +40,7 @@ export function PhotoLightbox({
   if (!activeItem) return null;
 
   const video = isVideoItem(activeItem);
+  const mediaUrl = resolveMediaUrl(activeItem.file_path);
 
   return (
     <div
@@ -65,7 +67,7 @@ export function PhotoLightbox({
 
           <div className="flex items-center gap-3">
             <a
-              href={activeItem.file_path}
+              href={mediaUrl}
               download
               target="_blank"
               rel="noopener noreferrer"
@@ -87,7 +89,7 @@ export function PhotoLightbox({
         <div className="flex flex-1 items-center justify-center overflow-auto bg-black p-4">
           {video ? (
             <video
-              src={activeItem.file_path}
+              src={mediaUrl}
               controls
               autoPlay
               playsInline
@@ -95,8 +97,10 @@ export function PhotoLightbox({
             />
           ) : (
             <img
-              src={activeItem.file_path}
-              alt={activeItem.note || activeItem.guest_name || "Shared gallery memory"}
+              src={mediaUrl}
+              alt={
+                activeItem.note || activeItem.guest_name || "Shared gallery memory"
+              }
               className="max-h-[75vh] w-auto max-w-full rounded object-contain"
             />
           )}

@@ -38,7 +38,8 @@ function authorized(request: Request) {
 }
 
 function mimeTypeFor(filePath: string) {
-  const extension = extname(filePath).toLowerCase();
+  const cleanPath = filePath.split("?")[0];
+  const extension = extname(cleanPath).toLowerCase();
 
   const types: Record<string, string> = {
     ".jpg": "image/jpeg",
@@ -46,23 +47,52 @@ function mimeTypeFor(filePath: string) {
     ".png": "image/png",
     ".webp": "image/webp",
     ".heic": "image/heic",
+    ".mp4": "video/mp4",
+    ".mov": "video/quicktime",
+    ".webm": "video/webm",
+    ".m4v": "video/x-m4v",
   };
 
   return types[extension] ?? "application/octet-stream";
 }
 
+async function fetchMediaBytes(
+  supabase: ReturnType<typeof createSupabaseAdmin>,
+  filePath: string
+): Promise<Buffer> {
+  if (/^https?:\/\//i.test(filePath)) {
+    const response = await fetch(filePath);
+    if (!response.ok) {
+      throw new Error(
+        `Could not download media from R2 (${response.status} ${response.statusText}).`
+      );
+    }
+    return Buffer.from(await response.arrayBuffer());
+  }
+
+  const { data: imageBlob, error: downloadError } = await supabase.storage
+    .from("event-photos")
+    .download(filePath);
+
+  if (downloadError || !imageBlob) {
+    throw new Error(
+      `Could not download the original photo: ${
+        downloadError?.message ?? "File missing"
+      }`
+    );
+  }
+
+  return Buffer.from(await imageBlob.arrayBuffer());
+}
+
 export async function POST(request: Request) {
   if (!authorized(request)) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const supabase = createSupabaseAdmin();
 
-    // Load the existing encrypted Google Drive connection.
     const { data: connection, error: connectionError } = await supabase
       .from("google_drive_connections")
       .select("encrypted_refresh_token, drive_folder_id")
@@ -79,7 +109,6 @@ export async function POST(request: Request) {
 
     const drive = createGoogleDriveClient(refreshToken);
 
-    // Atomically claim up to five jobs.
     const { data: claimedJobs, error: claimError } = await supabase.rpc(
       "claim_photo_drive_backups",
       { batch_size: 5 }
@@ -119,20 +148,8 @@ export async function POST(request: Request) {
         }
 
         const photoRecord = photo as PhotoRecord;
+        const buffer = await fetchMediaBytes(supabase, photoRecord.file_path);
 
-        // Download the original from the Supabase event-photos bucket.
-        const { data: imageBlob, error: downloadError } = await supabase
-          .storage
-          .from("event-photos")
-          .download(photoRecord.file_path);
-
-        if (downloadError || !imageBlob) {
-          throw new Error(
-            `Could not download the original photo: ${downloadError?.message ?? "File missing"}`
-          );
-        }
-
-        // Search Drive first, so a retry does not create another copy.
         const existing = await drive.files.list({
           q: `appProperties has { key='shared_gallery_photo_id' and value='${job.photo_id}' } and trashed=false`,
           pageSize: 1,
@@ -142,9 +159,10 @@ export async function POST(request: Request) {
         let driveFile = existing.data.files?.[0];
 
         if (!driveFile?.id) {
-          const buffer = Buffer.from(await imageBlob.arrayBuffer());
-          const originalName = basename(photoRecord.file_path);
-          const safeName = `photo-${job.photo_id}${extname(originalName).toLowerCase()}`;
+          const cleanPath = photoRecord.file_path.split("?")[0];
+          const originalName = basename(cleanPath);
+          const extension = extname(originalName).toLowerCase() || ".jpg";
+          const safeName = `media-${job.photo_id}${extension}`;
 
           const uploaded = await drive.files.create({
             requestBody: {
@@ -232,9 +250,6 @@ export async function POST(request: Request) {
 
     console.error("Google Drive backup worker failed:", message);
 
-    return NextResponse.json(
-      { error: message },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import type { GalleryItem } from "@/lib/gallery-types";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 interface PhotoGalleryProps {
   items?: GalleryItem[];
@@ -34,7 +35,7 @@ export function PhotoGallery({
   if (galleryItems.length === 0) {
     return (
       <p className="text-center text-sm py-8">
-        No moments shared yet. Scan &amp; upload the first photo or video!
+        No moments shared yet. Share the first photo or video!
       </p>
     );
   }
@@ -43,6 +44,7 @@ export function PhotoGallery({
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
       {galleryItems.map((item) => {
         const video = isVideoItem(item);
+        const mediaUrl = resolveMediaUrl(item.file_path);
 
         return (
           <button
@@ -53,7 +55,7 @@ export function PhotoGallery({
           >
             {video ? (
               <video
-                src={item.file_path}
+                src={mediaUrl}
                 muted
                 playsInline
                 preload="metadata"
@@ -61,7 +63,7 @@ export function PhotoGallery({
               />
             ) : (
               <img
-                src={item.file_path}
+                src={mediaUrl}
                 alt={item.note || item.guest_name || "Shared gallery memory"}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"

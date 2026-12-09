@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
+import { resolveMediaUrl } from "@/lib/media-url";
 import type { PhotoRecord } from "@/lib/gallery-types";
 
 import WeddingSlideshow from "@/components/wedding-slideshow";
@@ -13,16 +14,14 @@ import GuestMessageForm from "@/components/guest-message-form";
 function sortPhotos(items: PhotoRecord[]) {
   return [...items].sort(
     (a, b) =>
-      new Date(b.created_at).getTime() -
-      new Date(a.created_at).getTime()
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
 }
 
 export default function Home() {
   const [photos, setPhotos] = useState<PhotoRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedPhoto, setSelectedPhoto] =
-    useState<PhotoRecord | null>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<PhotoRecord | null>(null);
   const [galleryError, setGalleryError] = useState("");
 
   const addPhoto = useCallback((photo: PhotoRecord) => {
@@ -61,7 +60,7 @@ export default function Home() {
     async function loadPhotos() {
       const { data, error } = await supabase
         .from("photos")
-        .select("id, file_path, guest_name, note, created_at")
+        .select("id, file_path, guest_name, note, created_at, media_type")
         .order("created_at", { ascending: false })
         .limit(100);
 
@@ -97,21 +96,20 @@ export default function Home() {
   }, [addPhoto]);
 
   async function downloadPhoto(photo: PhotoRecord) {
-    const imageUrl = supabase.storage
-      .from("event-photos")
-      .getPublicUrl(photo.file_path).data.publicUrl;
+    const mediaUrl = resolveMediaUrl(photo.file_path);
 
     try {
-      const response = await fetch(imageUrl);
+      const response = await fetch(mediaUrl);
 
       if (!response.ok) {
-        throw new Error("The photograph could not be downloaded.");
+        throw new Error("The media item could not be downloaded.");
       }
 
       const blob = await response.blob();
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      const extension = photo.file_path.split(".").pop() || "jpg";
+      const cleanPath = photo.file_path.split("?")[0];
+      const extension = cleanPath.split(".").pop() || "jpg";
 
       link.href = objectUrl;
       link.download = `charles-wanjiku-${photo.id}.${extension}`;
@@ -123,7 +121,7 @@ export default function Home() {
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
     } catch (error) {
       console.error("Download error:", error);
-      window.open(imageUrl, "_blank", "noopener,noreferrer");
+      window.open(mediaUrl, "_blank", "noopener,noreferrer");
     }
   }
 
@@ -145,10 +143,16 @@ export default function Home() {
             <a href="#gallery" className="transition hover:text-[#b59660]">
               Gallery
             </a>
-            <a href="#message" className="hidden transition hover:text-[#b59660] sm:block">
+            <a
+              href="#message"
+              className="hidden transition hover:text-[#b59660] sm:block"
+            >
               Leave a wish
             </a>
-            <a href="#upload" className="primary-button min-h-10 px-4 py-2 text-xs">
+            <a
+              href="#upload"
+              className="primary-button min-h-10 px-4 py-2 text-xs"
+            >
               Share photos
             </a>
           </nav>
@@ -164,28 +168,37 @@ export default function Home() {
             The best moments are even better when shared.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#788277]">
-            Welcome to our shared collection. Add the photographs
-            you captured, discover moments from family and friends,
-            and leave a little love for the couple.
+            Welcome to our shared collection. Add the photographs and videos
+            you captured, discover moments from family and friends, and leave a
+            little love for the couple.
           </p>
         </div>
       </section>
 
-      <PhotoUploader onPhotoUploaded={addPhoto} />
+      <section id="upload" className="mx-auto max-w-3xl px-5 pb-12 md:px-10">
+        <PhotoUploader onPhotoUploaded={addPhoto} />
+      </section>
 
-      <PhotoGallery
-        photos={photos}
-        loading={loading}
-        onSelectPhoto={setSelectedPhoto}
-      />
+      <section id="gallery" className="mx-auto max-w-6xl px-5 pb-14 md:px-10">
+        <PhotoGallery
+          photos={photos}
+          loading={loading}
+          onSelectPhoto={setSelectedPhoto}
+        />
+      </section>
 
       {galleryError && (
-        <p role="alert" className="mx-auto max-w-3xl px-5 pb-8 text-center text-sm text-red-700">
+        <p
+          role="alert"
+          className="mx-auto max-w-3xl px-5 pb-8 text-center text-sm text-red-700"
+        >
           {galleryError}
         </p>
       )}
 
-      <GuestMessageForm />
+      <section id="message" className="mx-auto max-w-3xl px-5 pb-14 md:px-10">
+        <GuestMessageForm />
+      </section>
 
       <footer className="border-t border-[#e6e3d9] bg-[#f8f6f0] px-5 py-12 text-center">
         <p className="font-display text-3xl font-medium text-[#29382e] sm:text-4xl">
