@@ -14,14 +14,16 @@ import GuestMessageForm from "@/components/guest-message-form";
 function sortPhotos(items: PhotoRecord[]) {
   return [...items].sort(
     (a, b) =>
-      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      new Date(b.created_at).getTime() -
+      new Date(a.created_at).getTime()
   );
 }
 
 export default function Home() {
   const [photos, setPhotos] = useState<PhotoRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedPhoto, setSelectedPhoto] = useState<PhotoRecord | null>(null);
+  const [selectedPhoto, setSelectedPhoto] =
+    useState<PhotoRecord | null>(null);
   const [galleryError, setGalleryError] = useState("");
 
   const addPhoto = useCallback((photo: PhotoRecord) => {
@@ -102,7 +104,7 @@ export default function Home() {
       const response = await fetch(mediaUrl);
 
       if (!response.ok) {
-        throw new Error("The media item could not be downloaded.");
+        throw new Error("The photograph could not be downloaded.");
       }
 
       const blob = await response.blob();
@@ -126,33 +128,27 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f8f6f0] text-[#29382e]">
-      <header className="sticky top-0 z-50 border-b border-[#e6e3d9] bg-[#f8f6f0]/95 backdrop-blur-xl">
+    <main className="min-h-screen overflow-hidden bg-[var(--paper)] text-[var(--ink)]">
+      <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--paper)]/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10">
           <a href="#" className="flex items-center gap-3">
             <span className="font-display text-2xl font-semibold">
-              C <span className="italic text-[#b59660]">&</span> W
+              C <span className="italic text-[var(--gold)]">&</span> W
             </span>
             <span className="hidden h-7 w-px bg-[#d9d6ca] sm:block" />
-            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[#788277] sm:block">
+            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)] sm:block">
               Our celebration
             </span>
           </a>
 
           <nav className="flex items-center gap-4 text-xs font-semibold text-[#526653] sm:gap-7 sm:text-sm">
-            <a href="#gallery" className="transition hover:text-[#b59660]">
+            <a href="#gallery" className="transition hover:text-[var(--gold)]">
               Gallery
             </a>
-            <a
-              href="#message"
-              className="hidden transition hover:text-[#b59660] sm:block"
-            >
+            <a href="#message" className="hidden transition hover:text-[var(--gold)] sm:block">
               Leave a wish
             </a>
-            <a
-              href="#upload"
-              className="primary-button min-h-10 px-4 py-2 text-xs"
-            >
+            <a href="#upload" className="primary-button min-h-10 px-4 py-2 text-xs">
               Share photos
             </a>
           </nav>
@@ -167,7 +163,7 @@ export default function Home() {
           <h2 className="font-display mt-4 text-3xl font-medium leading-tight md:text-4xl">
             The best moments are even better when shared.
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#788277]">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[var(--muted)]">
             Welcome to our shared collection. Add the photographs and videos
             you captured, discover moments from family and friends, and leave a
             little love for the couple.
@@ -175,39 +171,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="upload" className="mx-auto max-w-3xl px-5 pb-12 md:px-10">
-        <PhotoUploader onPhotoUploaded={addPhoto} />
-      </section>
+      <PhotoUploader onPhotoUploaded={addPhoto} />
 
-      <section id="gallery" className="mx-auto max-w-6xl px-5 pb-14 md:px-10">
-        <PhotoGallery
-          photos={photos}
-          loading={loading}
-          onSelectPhoto={setSelectedPhoto}
-        />
-      </section>
+      <PhotoGallery
+        photos={photos}
+        loading={loading}
+        onSelectPhoto={setSelectedPhoto}
+      />
 
       {galleryError && (
-        <p
-          role="alert"
-          className="mx-auto max-w-3xl px-5 pb-8 text-center text-sm text-red-700"
-        >
+        <p role="alert" className="mx-auto max-w-3xl px-5 pb-8 text-center text-sm text-red-700">
           {galleryError}
         </p>
       )}
 
-      <section id="message" className="mx-auto max-w-3xl px-5 pb-14 md:px-10">
-        <GuestMessageForm />
-      </section>
+      <GuestMessageForm />
 
-      <footer className="border-t border-[#e6e3d9] bg-[#f8f6f0] px-5 py-12 text-center">
-        <p className="font-display text-3xl font-medium text-[#29382e] sm:text-4xl">
-          Charles <span className="italic text-[#b59660]">&</span> Wanjiku
+      <footer className="border-t border-[var(--line)] bg-[var(--paper)] px-5 py-12 text-center">
+        <p className="font-display text-3xl font-medium text-[var(--ink)] sm:text-4xl">
+          Charles <span className="italic text-[var(--gold)]">&</span> Wanjiku
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#788277]">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
           <span>The Beginning of Forever</span>
-          <span className="text-[#b59660]">✦</span>
+          <span className="text-[var(--gold)]">✦</span>
           <span>Ruracio Ceremony</span>
         </div>
       </footer>
