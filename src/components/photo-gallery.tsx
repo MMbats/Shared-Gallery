@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import type { GalleryItem } from "@/lib/gallery-types";
 import { resolveMediaUrl } from "@/lib/media-url";
@@ -38,7 +38,7 @@ export default function PhotoGallery({
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-7 text-[var(--muted)]">
               Every photograph and video adds another beautiful memory
-              to Charles and Wanjiku&apos;s celebration.
+              to Onyango and Wanjiku&apos;s celebration.
             </p>
           </div>
 
@@ -56,7 +56,7 @@ export default function PhotoGallery({
           </div>
         ) : photos.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-[#d7ddcf] bg-white px-6 py-24 text-center">
-            <div className="text-5xl">✧</div>
+            <div className="text-5xl text-[#d9c394]" aria-hidden="true">✦</div>
             <h3 className="font-display mt-5 text-3xl">
               The memories start here
             </h3>
@@ -85,13 +85,39 @@ export default function PhotoGallery({
                     aria-label={`View memory shared by ${photo.guest_name || "a guest"}`}
                   >
                     {video ? (
-                      <video
-                        src={mediaUrl}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        className="gallery-image"
-                      />
+                      <>
+                        <video
+                          src={mediaUrl}
+                          muted
+                          playsInline
+                          preload="auto"
+                          onLoadedMetadata={(event) => {
+                            const videoElement = event.currentTarget;
+                            if (videoElement.duration > 0) {
+                              videoElement.currentTime = Math.min(
+                                0.5,
+                                videoElement.duration / 2
+                              );
+                            }
+                          }}
+                          onSeeked={(event) => {
+                            event.currentTarget.pause();
+                          }}
+                          className="gallery-image pointer-events-none"
+                        />
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/10">
+                          <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/70 bg-black/55 text-white shadow-xl">
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="ml-1 h-7 w-7"
+                              fill="currentColor"
+                              aria-hidden="true"
+                            >
+                              <path d="M7 4.5v15l12-7.5z" />
+                            </svg>
+                          </span>
+                        </span>
+                      </>
                     ) : (
                       <img
                         src={mediaUrl}
@@ -128,7 +154,19 @@ export default function PhotoGallery({
                       onClick={() => onSelectPhoto(photo)}
                       className="mt-4 text-xs font-semibold text-[#9a8058] transition hover:text-[var(--green)]"
                     >
-                      {video ? "Watch video ↗" : "View photograph ↗"}
+                      {video ? "Watch video" : "View photograph"}
+<svg
+  aria-hidden="true"
+  viewBox="0 0 24 24"
+  className="ml-2 inline-block h-3.5 w-3.5"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="1.8"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+>
+  <path d="M7 17 17 7M7 7h10v10" />
+</svg>
                     </button>
                   </div>
                 </article>

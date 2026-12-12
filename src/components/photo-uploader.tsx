@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase/client";
@@ -171,16 +171,13 @@ export function PhotoUploader({
 
   return (
     <section id="upload" className="px-5 py-10 md:px-10">
-      <div className="mx-auto max-w-3xl soft-card p-6 sm:p-8">
+      <div className="relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-[#e7dfcd] bg-white/95 p-7 shadow-[0_24px_70px_rgba(38,53,41,0.10)] sm:p-10">
         <div className="text-center">
-          <p className="font-display italic text-xl text-[var(--gold)] sm:text-2xl">
+          <p className="font-display text-2xl italic leading-tight text-[var(--green)] sm:text-3xl">
             Don&apos;t let your pictures die in the camera roll.
           </p>
-          <p className="mt-2 text-sm font-semibold text-[var(--ink)]">
+          <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[var(--muted)]">
             If you captured it, we want it.
-          </p>
-          <p className="mt-2 text-xs text-[var(--muted)]">
-            Photos up to 10 MB &bull; Videos up to 150 MB
           </p>
         </div>
 
@@ -209,16 +206,27 @@ export function PhotoUploader({
             onClick={() => setMenuOpen((prev) => !prev)}
             disabled={uploading}
             aria-expanded={menuOpen}
-            className="primary-button px-6 py-2.5 text-xs sm:text-sm"
+            className="primary-button px-7 py-3 text-sm shadow-md shadow-[#304936]/15"
           >
             <span>+ Add photos &amp; videos</span>
-            <span aria-hidden="true">{menuOpen ? "▴" : "▾"}</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className={`h-4 w-4 transition-transform ${menuOpen ? "rotate-180" : ""}`}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </button>
 
           {menuOpen && (
             <div
               role="menu"
-              className="absolute top-full z-20 mt-2 w-56 overflow-hidden rounded-2xl border border-[var(--line)] bg-white py-1.5 text-left shadow-xl"
+              className="absolute top-full z-20 mt-3 w-60 overflow-hidden rounded-2xl border border-[#e7dfcd] bg-white py-2 text-left shadow-[0_18px_45px_rgba(38,53,41,0.16)]"
             >
               <button
                 type="button"
@@ -230,7 +238,7 @@ export function PhotoUploader({
                 className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[var(--paper)] sm:text-sm"
               >
                 <span>Camera</span>
-                <span className="text-[11px] text-[var(--muted)]">Photo</span>
+                <span className="text-[11px] text-[var(--muted)]">Photo &amp; Video</span>
               </button>
               <button
                 type="button"
@@ -263,15 +271,10 @@ export function PhotoUploader({
         </div>
 
         {files.length > 0 && (
-          <div className="mt-5 rounded-2xl border border-[var(--line)] bg-[#fbfaf7] p-4 text-xs text-[var(--ink)]">
+          <div className="mt-6 rounded-2xl border border-[#e7dfcd] bg-[#faf9f5] p-5 text-sm text-[var(--ink)]">
             <div className="mb-2 flex items-center justify-between font-semibold">
               <span>
-                Ready to upload ({files.length}):{" "}
-                {(
-                  files.reduce((sum, f) => sum + f.size, 0) /
-                  (1024 * 1024)
-                ).toFixed(1)}{" "}
-                MB
+                Ready to share ({files.length} {files.length === 1 ? "item" : "items"})
               </span>
               <button
                 type="button"
@@ -285,7 +288,7 @@ export function PhotoUploader({
             <ul className="max-h-28 space-y-1 overflow-y-auto text-[var(--muted)]">
               {files.map((f, idx) => (
                 <li key={`${f.name}-${idx}`} className="truncate">
-                  {f.name} ({(f.size / (1024 * 1024)).toFixed(1)} MB)
+                  {f.name}
                 </li>
               ))}
             </ul>
@@ -296,7 +299,7 @@ export function PhotoUploader({
           <button
             type="submit"
             disabled={uploading || files.length === 0}
-            className="primary-button w-full"
+            className="primary-button w-full py-4 text-sm shadow-md shadow-[#304936]/15"
           >
             {uploading
               ? "Uploading..."

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase/client";
@@ -114,7 +114,7 @@ export default function Home() {
       const extension = cleanPath.split(".").pop() || "jpg";
 
       link.href = objectUrl;
-      link.download = `charles-wanjiku-${photo.id}.${extension}`;
+      link.download = `onyango-wanjiku-${photo.id}.${extension}`;
 
       document.body.appendChild(link);
       link.click();
@@ -189,12 +189,12 @@ export default function Home() {
 
       <footer className="border-t border-[var(--line)] bg-[var(--paper)] px-5 py-12 text-center">
         <p className="font-display text-3xl font-medium text-[var(--ink)] sm:text-4xl">
-          Charles <span className="italic text-[var(--gold)]">&</span> Wanjiku
+          Onyango <span className="italic text-[var(--gold)]">&</span> Wanjiku
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
           <span>The Beginning of Forever</span>
-          <span className="text-[var(--gold)]">✦</span>
+          <span className="text-[var(--gold)]" aria-hidden="true">?</span>
           <span>Ruracio Ceremony</span>
         </div>
       </footer>

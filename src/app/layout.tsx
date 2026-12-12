@@ -17,9 +17,9 @@ const bodyFont = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Charles & Wanjiku | A Celebration of Love",
+  title: "Onyango & Wanjiku | A Celebration of Love",
   description:
-    "A shared collection of beautiful memories from Charles and Wanjiku's Ruracio celebration.",
+    "A shared collection of beautiful memories from Onyango and Wanjiku's Ruracio celebration.",
 };
 
 export default function RootLayout({

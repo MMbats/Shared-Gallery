@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect } from "react";
 import type { GalleryItem } from "@/lib/gallery-types";
@@ -24,9 +24,7 @@ export default function PhotoLightbox({
     if (!photo) return;
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        onClose();
-      }
+      if (event.key === "Escape") onClose();
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -42,77 +40,93 @@ export default function PhotoLightbox({
     <div
       role="dialog"
       aria-modal="true"
+      aria-label="Media viewer"
       onClick={onClose}
       className="lightbox"
     >
       <div
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#121914] text-white shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
+        className="lightbox-panel"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">
-              {photo.guest_name || "A guest"}
-            </p>
+        <header className="lightbox-toolbar">
+          <div className="lightbox-meta">
             {photo.note && (
-              <p className="truncate text-xs text-white/75">{photo.note}</p>
+              <p className="lightbox-note">{photo.note}</p>
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="lightbox-actions">
             <button
               type="button"
               onClick={onDownload}
               aria-label="Download media"
               title="Download"
-              className="secondary-button flex h-10 w-10 items-center justify-center rounded-full p-0"
+              className="lightbox-icon-button"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
+                width="19"
+                height="19"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M12 15V3" />
               </svg>
             </button>
+
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label="Close viewer"
               title="Close"
-              className="secondary-button flex h-10 w-10 items-center justify-center rounded-full p-0 text-lg leading-none"
+              className="lightbox-icon-button lightbox-close"
             >
-              ×
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="m18 6-12 12M6 6l12 12" />
+              </svg>
             </button>
           </div>
-        </div>
+        </header>
 
-        <div className="flex flex-1 items-center justify-center overflow-auto bg-black/60 p-4">
+        <div className="lightbox-stage">
           {video ? (
             <video
               src={mediaUrl}
               controls
               autoPlay
               playsInline
-              className="lightbox-image"
+              className="lightbox-media"
             />
           ) : (
             <img
               src={mediaUrl}
               alt={`Photograph shared by ${photo.guest_name || "a guest"}`}
-              className="lightbox-image"
+              className="lightbox-media"
             />
           )}
         </div>
+
+        <footer className="lightbox-footer">
+          <span>Onyango &amp; Wanjiku</span>
+          <span>Celebrating together</span>
+        </footer>
       </div>
     </div>
   );

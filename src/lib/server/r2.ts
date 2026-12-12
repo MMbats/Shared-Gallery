@@ -1,4 +1,4 @@
-﻿import "server-only";
+import "server-only";
 
 import { S3Client } from "@aws-sdk/client-s3";
 import { extname } from "node:path";
@@ -81,6 +81,7 @@ export function createR2Client() {
 
 export function buildR2PublicUrl(objectKey: string) {
   const { publicUrlBase } = getR2Config();
+  const cleanBase = publicUrlBase.split("](")[0].replace(/\/+$/, "");
   const cleanKey = objectKey.replace(/^\/+/, "");
-  return `${publicUrlBase}/${cleanKey}`;
+  return `${cleanBase}/${cleanKey}`;
 }

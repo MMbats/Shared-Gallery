@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -84,7 +84,7 @@ export default function GuestMessageForm() {
             maxLength={1000}
             required
             rows={4}
-            placeholder="Write your wishes for Charles and Wanjiku..."
+            placeholder="Write your wishes for Onyango and Wanjiku..."
             className="w-full resize-y rounded-xl border border-white/20 bg-white/10 px-4 py-3.5 text-sm text-white outline-none placeholder:text-white/50 focus:border-[#e5d6b5]"
           />
 
