@@ -82,6 +82,7 @@ export function PhotoUploader({
           `Uploading ${i + 1} of ${files.length}: ${file.name}...`
         );
 
+        console.log("[UPLOAD] Requesting R2 upload URL:", file.name);
         const presignRes = await fetch("/api/r2/upload-url", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -91,6 +92,7 @@ export function PhotoUploader({
           }),
         });
 
+        console.log("[UPLOAD] Upload URL response:", presignRes.status);
         const presignData = (await presignRes.json()) as {
           uploadUrl?: string;
           objectKey?: string;
@@ -106,6 +108,7 @@ export function PhotoUploader({
           );
         }
 
+        console.log("[UPLOAD] Uploading file to R2:", file.name);
         const putRes = await fetch(presignData.uploadUrl, {
           method: "PUT",
           headers: {
@@ -115,6 +118,7 @@ export function PhotoUploader({
           body: file,
         });
 
+        console.log("[UPLOAD] R2 response:", putRes.status);
         if (!putRes.ok) {
           throw new Error(
             `Upload failed for ${file.name} (HTTP ${putRes.status}).`
@@ -125,6 +129,7 @@ export function PhotoUploader({
           presignData.mediaType ||
           (file.type.startsWith("video/") ? "video" : "image");
 
+        console.log("[UPLOAD] Saving media record to Supabase:", file.name);
         const { data: insertedRow, error: dbError } = await supabase
           .from("photos")
           .insert({
